@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="Juega gratis a minijuegos online en GameZone.">
+<title>GameZone — Juegos gratis online</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c31;--muted:#9ba8c7;--text:#f6f7fb;--accent:#8b5cf6;--cyan:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#30205c 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1020eF;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff12}.nav{max-width:1180px;margin:auto;padding:16px 22px;display:flex;align-items:center;gap:24px}.logo{font-size:1.45rem;font-weight:950;letter-spacing:-1px}.logo span{color:var(--cyan)}.nav small{color:var(--muted);margin-left:auto}
+main{max-width:1180px;margin:auto;padding:32px 22px 70px}.hero{padding:42px 34px;border:1px solid #ffffff18;border-radius:26px;background:linear-gradient(115deg,#6d36c7dd,#263b76dd),url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1500') center/cover;box-shadow:0 20px 70px #0005}.eyebrow{font-size:.78rem;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#d9ceff}.hero h1{font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.02;max-width:650px;margin:12px 0}.hero p{color:#e7e4ff;max-width:520px}.search{margin-top:24px;display:flex;max-width:540px;background:white;border-radius:14px;padding:5px}.search input{flex:1;min-width:0;border:0;outline:0;padding:12px;color:#172033;font-size:1rem}.search button{border:0;border-radius:10px;background:#151b30;color:white;padding:0 18px;font-weight:800;cursor:pointer}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 20px}.chip{border:1px solid #ffffff20;background:#151d32;color:#dce4fa;padding:9px 15px;border-radius:999px;cursor:pointer;font-weight:700}.chip.active,.chip:hover{background:var(--accent);border-color:var(--accent);color:white}.section-head{display:flex;align-items:end;justify-content:space-between;margin:26px 0 15px}.section-head h2{margin:0;font-size:1.45rem}.section-head p{margin:0;color:var(--muted);font-size:.9rem}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.game{overflow:hidden;background:var(--panel);border:1px solid #ffffff12;border-radius:18px;transition:.2s;cursor:pointer;min-width:0}.game:hover{transform:translateY(-5px);border-color:#9b7aff88;box-shadow:0 14px 35px #0005}.art{height:142px;display:grid;place-items:center;font-size:3.5rem;position:relative;background:var(--art)}.tag{position:absolute;top:10px;left:10px;background:#090e1dc9;padding:4px 9px;border-radius:99px;font-size:.7rem;font-weight:800}.game-info{padding:13px 14px;display:flex;align-items:center;gap:10px}.game-info div{min-width:0;flex:1}.game-info h3{margin:0;font-size:1rem}.game-info p{margin:3px 0 0;color:var(--muted);font-size:.8rem}.play{border:0;border-radius:10px;background:#8b5cf6;color:white;font-weight:900;padding:8px 11px;cursor:pointer}.empty{display:none;color:var(--muted);padding:30px;text-align:center}.note{margin-top:36px;padding:18px 20px;border-radius:16px;background:#141c31;color:var(--muted);font-size:.9rem}footer{text-align:center;color:#71809f;padding:28px;border-top:1px solid #ffffff12}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){main{padding:20px 14px 50px}.nav{padding:13px 16px}.hero{padding:30px 22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.art{height:116px}.game-info{padding:11px}.game-info h3{font-size:.9rem}.play{padding:7px 9px}}
+</style></head>
+<body>
+<header><div class="nav"><div class="logo">🎮 GAME<span>ZONE</span></div><small>Tu rincón de juegos gratis</small></div></header>
+<main>
+<section class="hero"><div class="eyebrow">✨ Diversión sin límites</div><h1>Encuentra tu próximo juego favorito.</h1><p>Explora minijuegos, descubre nuevos retos y pásalo genial. ¡Elige uno y empieza a jugar!</p><form class="search" id="searchForm"><input id="search" placeholder="Busca juegos..." aria-label="Buscar juegos"><button>Buscar</button></form></section>
+<div class="toolbar" id="filters"><button class="chip active" data-cat="Todos">🔥 Todos</button><button class="chip" data-cat="Acción">⚡ Acción</button><button class="chip" data-cat="Puzzle">🧩 Puzzle</button><button class="chip" data-cat="Deportes">⚽ Deportes</button><button class="chip" data-cat="Arcade">👾 Arcade</button></div>
+<div class="section-head"><div><h2>Juegos para ti</h2><p id="count">Explora la colección</p></div></div>
+<section class="grid" id="games"></section><div class="empty" id="empty">No encontramos juegos con esa búsqueda. Prueba otra palabra.</div>
+<div class="note">💡 <strong>¡Estamos empezando!</strong> Esta es la primera versión de GameZone. Puedes ampliar el catálogo añadiendo tus propios juegos HTML5 y sus enlaces.</div>
+</main><footer>© 2026 GameZone · Hecho para jugar</footer>
+<script>
+const catalog=[
+{name:"Subway Surfers",cat:"Acción",emoji:"🏃",bg:"linear-gradient(135deg,#f97316,#facc15)",desc:"Corre y esquiva obstáculos",url:"https://poki.com/es/g/subway-surfers"},
+{name:"Moto X3M",cat:"Deportes",emoji:"🏍️",bg:"linear-gradient(135deg,#0ea5e9,#1e40af)",desc:"Carreras llenas de acrobacias",url:"https://poki.com/es/g/moto-x3m"},
+{name:"2048",cat:"Puzzle",emoji:"🔢",bg:"linear-gradient(135deg,#a78bfa,#6d28d9)",desc:"Une números y llega al 2048",url:"https://play2048.co/"},
+{name:"Stickman Hook",cat:"Arcade",emoji:"🪝",bg:"linear-gradient(135deg,#ec4899,#7c3aed)",desc:"Balancéate hasta la meta",url:"https://poki.com/es/g/stickman-hook"},
+{name:"Temple Run 2",cat:"Acción",emoji:"🏛️",bg:"linear-gradient(135deg,#16a34a,#854d0e)",desc:"Escapa a toda velocidad",url:"https://poki.com/es/g/temple-run-2"},
+{name:"Basketball Stars",cat:"Deportes",emoji:"🏀",bg:"linear-gradient(135deg,#fb923c,#b91c1c)",desc:"Demuestra tu puntería",url:"https://poki.com/es/g/basketball-stars"},
+{name:"Bubble Shooter",cat:"Puzzle",emoji:"🫧",bg:"linear-gradient(135deg,#06b6d4,#2563eb)",desc:"Combina burbujas del mismo color",url:"https://www.bubbleshooter.net/"},
+{name:"Pac-Man",cat:"Arcade",emoji:"👻",bg:"linear-gradient(135deg,#eab308,#ca8a04)",desc:"El clásico laberinto",url:"https://www.google.com/search?q=Pac-Man+Google+Doodle"},
+{name:"2048 Cupcakes",cat:"Puzzle",emoji:"🧁",bg:"linear-gradient(135deg,#f9a8d4,#be185d)",desc:"Un reto dulce de números",url:"https://2048game.com/"},
+{name:"Drift Boss",cat:"Arcade",emoji:"🚗",bg:"linear-gradient(135deg,#64748b,#334155)",desc:"Domina las curvas",url:"https://poki.com/es/g/drift-boss"},
+{name:"Penalty Shooters",cat:"Deportes",emoji:"🥅",bg:"linear-gradient(135deg,#22c55e,#166534)",desc:"Marca el penalti decisivo",url:"https://poki.com/es/g/penalty-shooters-2"},
+{name:"Fireboy & Watergirl",cat:"Puzzle",emoji:"🔥💧",bg:"linear-gradient(135deg,#ef4444,#2563eb)",desc:"Resuelve el templo en equipo",url:"https://poki.com/es/g/fireboy-and-watergirl-forest-temple"}
+];
+let category="Todos",term="";
+const grid=document.querySelector("#games"),empty=document.querySelector("#empty");
+function render(){const shown=catalog.filter(g=>(category==="Todos"||g.cat===category)&&(g.name+" "+g.cat+" "+g.desc).toLowerCase().includes(term));grid.innerHTML=shown.map(g=>'<article class="game" tabindex="0" role="link" aria-label="Jugar '+g.name+'" data-url="'+g.url+'"><div class="art" style="--art:'+g.bg+'"><span>'+g.emoji+'</span><span class="tag">'+g.cat+'</span></div><div class="game-info"><div><h3>'+g.name+'</h3><p>'+g.desc+'</p></div><button class="play">Jugar ↗</button></div></article>').join("");empty.style.display=shown.length?"none":"block";document.querySelector("#count").textContent=shown.length+" juegos disponibles";grid.querySelectorAll(".game").forEach(card=>{const go=()=>window.open(card.dataset.url,"_blank","noopener,noreferrer");card.addEventListener("click",go);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})});}
+document.querySelector("#filters").addEventListener("click",e=>{const b=e.target.closest("button[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()});
+document.querySelector("#searchForm").addEventListener("submit",e=>{e.preventDefault();term=document.querySelector("#search").value.trim().toLowerCase();render()});
+document.querySelector("#search").addEventListener("input",e=>{term=e.target.value.trim().toLowerCase();render()});render();
+</script></body></html>
