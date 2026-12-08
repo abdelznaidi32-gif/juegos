@@ -19,7 +19,7 @@ main{max-width:1180px;margin:auto;padding:32px 22px 70px}.hero{padding:42px 34px
 <div class="toolbar" id="filters"><button class="chip active" data-cat="Todos">🔥 Todos</button><button class="chip" data-cat="Acción">⚡ Acción</button><button class="chip" data-cat="Puzzle">🧩 Puzzle</button><button class="chip" data-cat="Deportes">⚽ Deportes</button><button class="chip" data-cat="Arcade">👾 Arcade</button></div>
 <div class="section-head"><div><h2>Juegos para ti</h2><p id="count">Explora la colección</p></div></div>
 <section class="grid" id="games"></section><div class="empty" id="empty">No encontramos juegos con esa búsqueda. Prueba otra palabra.</div>
-<div class="note">💡 <strong>¡Estamos empezando!</strong> Esta es la primera versión de GameZone. Puedes ampliar el catálogo añadiendo tus propios juegos HTML5 y sus enlaces.</div>
+<div class="note">💡 <strong>¡La diversión no para!</strong> Ya tienes 18 juegos para descubrir. Los botones abren cada juego en una pestaña nueva.</div>
 </main><footer>© 2026 GameZone · Hecho para jugar</footer>
 <script>
 const catalog=[
@@ -35,6 +35,13 @@ const catalog=[
 {name:"Drift Boss",cat:"Arcade",emoji:"🚗",bg:"linear-gradient(135deg,#64748b,#334155)",desc:"Domina las curvas",url:"https://poki.com/es/g/drift-boss"},
 {name:"Penalty Shooters",cat:"Deportes",emoji:"🥅",bg:"linear-gradient(135deg,#22c55e,#166534)",desc:"Marca el penalti decisivo",url:"https://poki.com/es/g/penalty-shooters-2"},
 {name:"Fireboy & Watergirl",cat:"Puzzle",emoji:"🔥💧",bg:"linear-gradient(135deg,#ef4444,#2563eb)",desc:"Resuelve el templo en equipo",url:"https://poki.com/es/g/fireboy-and-watergirl-forest-temple"}
+
+{name:"Snow Rider 3D",cat:"Acción",emoji:"🏂",bg:"linear-gradient(135deg,#67e8f9,#2563eb)",desc:"Deslízate esquivando obstáculos",url:"https://poki.com/es/g/snow-rider-3d"},
+{name:"Crossy Road",cat:"Arcade",emoji:"🐔",bg:"linear-gradient(135deg,#facc15,#16a34a)",desc:"Cruza carreteras sin parar",url:"https://poki.com/es/g/crossy-road"},
+{name:"Stickman Climb 2",cat:"Arcade",emoji:"🧗",bg:"linear-gradient(135deg,#a3e635,#15803d)",desc:"Escala y supera trampas",url:"https://poki.com/es/g/stickman-climb-2"},
+{name:"Chess Online",cat:"Puzzle",emoji:"♟️",bg:"linear-gradient(135deg,#94a3b8,#334155)",desc:"Pon a prueba tu estrategia",url:"https://www.chess.com/play"},
+{name:"Venge.io",cat:"Acción",emoji:"🎯",bg:"linear-gradient(135deg,#38bdf8,#4338ca)",desc:"Combates multijugador",url:"https://venge.io/"},
+{name:"Soccer Skills World Cup",cat:"Deportes",emoji:"⚽",bg:"linear-gradient(135deg,#4ade80,#15803d)",desc:"Lleva a tu equipo a la victoria",url:"https://poki.com/es/g/soccer-skills-world-cup"}
 ];
 let category="Todos",term="";
 const grid=document.querySelector("#games"),empty=document.querySelector("#empty");
