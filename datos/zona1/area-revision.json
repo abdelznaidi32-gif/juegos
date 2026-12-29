@@ -1,0 +1,21 @@
+{
+  "name": "Zona 1 - centro urbano (ventana de revisión)",
+  "status": "provisional",
+  "crs": "EPSG:25830",
+  "bounds_m": {
+    "west": 671800,
+    "south": 4208500,
+    "east": 673150,
+    "north": 4210000
+  },
+  "width_m": 1350,
+  "height_m": 1500,
+  "area_km2": 2.025,
+  "source": "exportación GeoJSON facilitada para Alquerías (Murcia)",
+  "official_boundary": false,
+  "notes": [
+    "La ventana es un recorte técnico de revisión, no un límite administrativo oficial.",
+    "Convertir las geometrías a coordenadas locales antes de llevarlas al mundo Three.js.",
+    "Resolver conectividad y desniveles antes de usar las líneas como red de navegación."
+  ]
+}
