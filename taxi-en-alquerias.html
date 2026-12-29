@@ -107,8 +107,19 @@ box(1.1,.8,1.4,paint,x*1.13,10.2,5.4,g);box(.8,.5,.5,glass,x*1.13,10.25,6.05,g);
 // Manillas y juntas de puertas
 for(const z of[-3.4,2.6]){box(.18,.32,1.25,chrome,x*1.12,7.2,z,g);box(.12,2.7,.12,black,x*1.12,6.2,z+2.6,g)}
 }
-// Techo y señal exclusiva del taxi
-if(isTaxi){const roof=new T.Mesh(new T.SphereGeometry(1,28,16),paint);roof.scale.set(4.9,.45,5.0);roof.position.set(0,10.8,-.55);g.add(roof)}else box(9.8,.45,10.1,paint,0,12,-.4,g);
+// Cristales panorámicos y techo redondeado del taxi
+if(isTaxi){
+const windMat=new T.MeshStandardMaterial({color:'#183448',metalness:.18,roughness:.2});
+const windshield=new T.Mesh(new T.PlaneGeometry(8.9,2.55),windMat);windshield.position.set(0,8.85,5.05);windshield.rotation.x=-.12;g.add(windshield);
+const rearGlass=new T.Mesh(new T.PlaneGeometry(8.5,2.1),windMat);rearGlass.position.set(0,8.8,-5.95);rearGlass.rotation.x=Math.PI+.12;g.add(rearGlass);
+const roof=new T.Mesh(new T.SphereGeometry(1,32,20),paint);roof.scale.set(4.9,.48,5.0);roof.position.set(0,10.82,-.55);g.add(roof);
+// Franja lateral ajedrezada típica de taxi
+const pattern=document.createElement('canvas');pattern.width=256;pattern.height=64;const pg=pattern.getContext('2d');pg.fillStyle='#f4c52e';pg.fillRect(0,0,256,64);pg.fillStyle='#222';for(let yy=0;yy<2;yy++)for(let xx=0;xx<8;xx++)if((xx+yy)%2===0)pg.fillRect(xx*32,yy*32,32,32);
+const stripeMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(pattern),side:T.DoubleSide});
+for(const side of[-1,1]){const stripe=new T.Mesh(new T.PlaneGeometry(7.7,.72),stripeMat);stripe.rotation.y=side*Math.PI/2;stripe.position.set(side*5.72,5.8,-.25);g.add(stripe)}
+// Tiradores y molduras de las puertas
+for(const side of[-1,1])for(const zz of[-3.4,2.6]){const handle=new T.Mesh(new T.SphereGeometry(.18,12,8),chrome);handle.scale.set(.18,.16,.48);handle.position.set(side*5.82,7.15,zz);g.add(handle)}
+}else box(9.8,.45,10.1,paint,0,12,-.4,g);
 if(isTaxi){
 box(4.5,.7,2.5,'#fff',0,12.65,-.4,g);box(4.8,.18,2.7,'#e9b51b',0,12.35,-.4,g);box(3.5,.12,1.5,'#e9b51b',0,13.05,-.4,g);
 const signCanvas=document.createElement('canvas');signCanvas.width=512;signCanvas.height=160;const sg=signCanvas.getContext('2d');sg.fillStyle='#ffcf24';sg.fillRect(0,0,512,160);sg.fillStyle='#171717';sg.font='bold 112px Arial';sg.textAlign='center';sg.textBaseline='middle';sg.fillText('TAXI',256,83);
