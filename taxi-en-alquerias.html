@@ -117,6 +117,25 @@ const badgeCanvas=document.createElement('canvas');badgeCanvas.width=640;badgeCa
 const badgeMat=new T.MeshBasicMaterial({map:new T.CanvasTexture(badgeCanvas),side:T.DoubleSide});
 for(const x of[-5.83,5.83]){const badge=new T.Mesh(new T.PlaneGeometry(4.2,1.45),badgeMat);badge.rotation.y=x>0?Math.PI/2:-Math.PI/2;badge.position.set(x,8.2,-.4);g.add(badge);box(.25,1.2,15,'#ffd23f',x*.9,5.8,0,g)}
 }
+// Parachoques y molduras curvadas del taxi
+if(isTaxi){
+const bumperMat=new T.MeshStandardMaterial({color:'#c7cdd1',metalness:.72,roughness:.28});
+for(const z of[-10.15,10.15]){
+const bumper=new T.Mesh(new T.SphereGeometry(1,24,12),bumperMat);bumper.scale.set(5.65,.42,.48);bumper.position.set(0,4.15,z);g.add(bumper);
+}
+for(const x of[-5.25,5.25]){
+const trim=new T.Mesh(new T.SphereGeometry(1,20,12),new T.MeshStandardMaterial({color:'#d7aa24',metalness:.45,roughness:.35}));
+trim.scale.set(.12,.16,8.2);trim.position.set(x,5.35,0);g.add(trim);
+}
+for(const x of[-4.05,4.05]){
+const head=new T.Mesh(new T.SphereGeometry(1,20,14),new T.MeshStandardMaterial({color:'#fff4c9',emissive:'#ffe6a0',emissiveIntensity:.35}));
+head.scale.set(1.05,.58,.24);head.position.set(x,6.0,10.25);g.add(head);
+const rear=new T.Mesh(new T.SphereGeometry(1,20,14),new T.MeshStandardMaterial({color:'#d71925',emissive:'#8b0000',emissiveIntensity:.25}));
+rear.scale.set(1.0,.48,.22);rear.position.set(x,6.0,-10.25);g.add(rear);
+}
+const roofLight=new T.Mesh(new T.BoxGeometry(3.4,.22,1.4),new T.MeshStandardMaterial({color:'#fff2bd',emissive:'#ffcf4b',emissiveIntensity:.55}));
+roofLight.position.set(0,13.43,-.4);g.add(roofLight);
+}
 // Parachoques, parrilla y detalles frontales
 box(11.8,1.1,.8,chrome,0,3.9,10.7,g);box(11.8,1.1,.8,chrome,0,3.9,-10.7,g);
 box(4.5,1.4,.22,black,0,5.1,10.62,g);
