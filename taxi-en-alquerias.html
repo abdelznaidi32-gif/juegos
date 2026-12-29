@@ -107,7 +107,7 @@ function facade(c){const k=document.createElement('canvas');k.width=k.height=64;
 for(const x of[10,40])for(const y of[8,30]){g.fillStyle='#eee';g.fillRect(x-2,y-2,18,17);g.fillStyle='#34485c';g.fillRect(x,y,14,13)}g.fillStyle='#6b4330';g.fillRect(26,46,12,18);g.fillStyle='#333';for(const x of[6,36]){g.fillRect(x,24,26,2);for(let i=0;i<26;i+=5)g.fillRect(x+i,18,1,7)}g.fillStyle='#0002';g.fillRect(0,0,64,4);
 const m=new T.MeshLambertMaterial({map:new T.CanvasTexture(k)}),r=mat('#b5553c');return[m,m,r,r,m,m]}
 const fronts=['#e8c9a0','#f1e6d2','#d99a7a','#c9775a','#e9d27f'].map(facade);
-for(let a=230,i=0;a<1420;a+=22)for(let b=90;b<850;b+=22,i++)if(inTown(a,b)&&dist(a,b)>30&&Math.hypot(a-590,b-125)>50&&Math.hypot(a-700,b-145)>48){box(20,22+i*7%19,20,fronts[i%5],a,11,b);box(21.5,1.6,21.5,'#a9503a',a,11+(22+i*7%19)/2,b);if(i%3==0)box(23,1.2,23,['#2f7d5b','#c0392b','#d9a21b'][i%9/3|0],a,9.5,b)}
+for(let a=230,i=0;a<1420;a+=32)for(let b=90;b<850;b+=32,i++)if(inTown(a,b)&&dist(a,b)>43&&Math.hypot(a-590,b-125)>62&&Math.hypot(a-700,b-145)>60){const w=17+(i%3)*1.2,d=17+(i%4)*.8,h=18+i*7%16;box(w,h,d,fronts[i%5],a, h/2,b);box(w+1.2,1.4,d+1.2,'#a9503a',a,h+.6,b);if(i%3==0)box(w+2,1.1,d+2,['#2f7d5b','#c0392b','#d9a21b'][i%9/3|0],a,h-.7,b)}
 // Plazas y mobiliario urbano para dar más vida al centro
 function plaza(cx,cz,w,d){
   box(w,1,d,'#c7bda7',cx,-.35,cz);
