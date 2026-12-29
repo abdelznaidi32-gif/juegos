@@ -108,6 +108,26 @@ for(const x of[10,40])for(const y of[8,30]){g.fillStyle='#eee';g.fillRect(x-2,y-
 const m=new T.MeshLambertMaterial({map:new T.CanvasTexture(k)}),r=mat('#b5553c');return[m,m,r,r,m,m]}
 const fronts=['#e8c9a0','#f1e6d2','#d99a7a','#c9775a','#e9d27f'].map(facade);
 for(let a=230,i=0;a<1420;a+=22)for(let b=90;b<850;b+=22,i++)if(inTown(a,b)&&dist(a,b)>30&&Math.hypot(a-590,b-125)>50&&Math.hypot(a-700,b-145)>48){box(20,22+i*7%19,20,fronts[i%5],a,11,b);box(21.5,1.6,21.5,'#a9503a',a,11+(22+i*7%19)/2,b);if(i%3==0)box(23,1.2,23,['#2f7d5b','#c0392b','#d9a21b'][i%9/3|0],a,9.5,b)}
+// Plazas y mobiliario urbano para dar más vida al centro
+function plaza(cx,cz,w,d){
+  box(w,1,d,'#c7bda7',cx,-.35,cz);
+  box(w-8,.35,d-8,'#d9d0bd',cx,.25,cz);
+  for(let k=-1;k<=1;k+=2){
+    for(let j=-1;j<=1;j+=2){
+      const tx=cx+k*(w/2-10),tz=cz+j*(d/2-10);
+      const planter=new T.Mesh(new T.CylinderGeometry(5.2,5.8,1.2,8),mat('#9b8b70'));planter.position.set(tx,.9,tz);sc.add(planter);
+      const trunk=new T.Mesh(new T.CylinderGeometry(.65,.9,6,7),mat('#765034'));trunk.position.set(tx,4,tz);sc.add(trunk);
+      const crown=new T.Mesh(new T.SphereGeometry(4.5,9,7),mat('#397b43'));crown.position.set(tx,9,tz);sc.add(crown);
+    }
+  }
+  for(let n=-1;n<=1;n++){
+    const bench=box(9,.65,2.1,'#76543b',cx+n*18,.9,cz+d/2-9);
+    box(9,2,1,'#8b6545',cx+n*18,2,cz+d/2-10);
+  }
+  for(let n=-1;n<=1;n++)box(2.2,1.8,2.2,'#d5bd79',cx+n*16,.9,cz-d/2+8);
+}
+plaza(770,240,64,54);
+plaza(385,305,58,48);
 // iglesia
 box(46,42,34,'#ecd9ae',580,21,125);box(16,80,16,'#ecd9ae',610,40,128);box(20,6,20,'#b5553c',610,82,128);box(12,20,2,'#5a3b28',580,10,143);box(2,12,2,'#5a3b28',610,92,128);box(8,2,2,'#5a3b28',610,94,128);
 for(let i=0;i<260;i++){const a=200+i*137%1250,b=30+i*211%790;if(!inTown(a,b)&&dist(a,b)>30&&a+b*.65>560){box(2,8,2,'#6b4a2f',a,4,b);box(10,10,10,i%3?'#3d7a35':'#5c8f2e',a,12,b);const f=i%2?'#f6d32d':'#ee7d1a';box(2,2,2,f,a+5.5,11,b+2);box(2,2,2,f,a-3,13,b-5.5);box(2,2,2,f,a-5.5,10,b+3)}}
