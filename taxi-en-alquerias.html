@@ -191,6 +191,28 @@ for(const x of[-3.8,3.8]){const ex=new T.Mesh(new T.CylinderGeometry(.42,.5,1.15
 for(const x of[-5.7,5.7])for(const z of[-6.8,6.8]){
 for(let k=0;k<8;k++){const a=k*Math.PI/4;const spoke=box(.16,.22,2.05,chrome,x*1.19,3.1+Math.cos(a)*.75,z+Math.sin(a)*.75,g);spoke.rotation.x=a}
 }
+// Habitáculo visible a través de los cristales
+if(isTaxi){
+const upholstery=new T.MeshStandardMaterial({color:'#252b32',roughness:.88});
+const leather=new T.MeshStandardMaterial({color:'#3b4249',roughness:.72});
+const dashboard=new T.MeshStandardMaterial({color:'#171d24',roughness:.62});
+const screenMat=new T.MeshBasicMaterial({color:'#62c8df'});
+// Salpicadero y consola central
+const dash=new T.Mesh(new T.BoxGeometry(8.7,.72,1.35),dashboard);dash.position.set(0,8.05,4.15);g.add(dash);
+const consoleBox=new T.Mesh(new T.BoxGeometry(1.45,1.05,1.55),dashboard);consoleBox.position.set(0,7.65,1.65);g.add(consoleBox);
+const display=new T.Mesh(new T.BoxGeometry(1.05,.48,.08),screenMat);display.position.set(0,8.18,3.43);g.add(display);
+// Asientos delanteros y banqueta trasera
+for(const x of[-2.35,2.35]){
+const base=new T.Mesh(new T.BoxGeometry(2.25,.55,2.3),upholstery);base.position.set(x,7.2,1.25);g.add(base);
+const back=new T.Mesh(new T.BoxGeometry(2.25,2.45,.62),leather);back.position.set(x,8.45,.15);back.rotation.x=-.08;g.add(back);
+const headrest=new T.Mesh(new T.BoxGeometry(1.25,.72,.48),upholstery);headrest.position.set(x,9.95,-.05);g.add(headrest);
+}
+const rearBase=new T.Mesh(new T.BoxGeometry(7.5,.65,2.0),upholstery);rearBase.position.set(0,7.25,-3.65);g.add(rearBase);
+const rearBack=new T.Mesh(new T.BoxGeometry(7.5,1.8,.58),leather);rearBack.position.set(0,8.35,-4.55);g.add(rearBack);
+// Volante, columna y mandos
+const steering=new T.Mesh(new T.TorusGeometry(.78,.13,10,24),chrome);steering.position.set(-2.45,8.55,3.55);g.add(steering);
+const column=new T.Mesh(new T.CylinderGeometry(.13,.18,1.05,10),dashboard);column.rotation.x=Math.PI/2;column.position.set(-2.45,8.15,3.55);g.add(column);
+}
 // Detalles premium exclusivos del taxi
 if(isTaxi){
 const darkRubber=new T.MeshStandardMaterial({color:'#171c22',roughness:.8});
