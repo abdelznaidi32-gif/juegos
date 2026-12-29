@@ -32,6 +32,14 @@ button{font:700 22px system-ui;color:#fff;background:#10172acc;border:2px solid 
 <button data-k="arrowup" style="right:12px" aria-label="Acelerar">▲</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/AfterimagePass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE;
@@ -63,19 +71,25 @@ const inTown=(a,b)=>town.reduce((r,[x,y],i)=>{const[u,v]=town[(i+1)%town.length]
 const free=(a,b)=>a>200&&a<1500&&b>20&&b<840&&a+b*.65>500&&(!inTown(a,b)||dist(a,b)<19);
 const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
-ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.18;
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.28;
+ren.outputEncoding=T.sRGBEncoding;
+const composer=new T.EffectComposer(ren);
+const bloomPass=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.48,.72,.78);
+const motionPass=new T.AfterimagePass(.91);
+const fxaaPass=new T.ShaderPass(T.FXAAShader);
 $('v').prepend(ren.domElement);
-const sc=new T.Scene();sc.background=new T.Color('#f2b77f');sc.fog=new T.FogExp2('#e9b88e',.00072);
+const sc=new T.Scene();sc.background=new T.Color('#f2b77f');sc.fog=new T.FogExp2('#e7b58d',.00082);
 const cam=new T.PerspectiveCamera(65,1,1,900);
-const hemi=new T.HemisphereLight('#ffe3c2','#665044',.92);sc.add(hemi);
-const sun=new T.DirectionalLight('#ffd09a',1.65);sun.position.set(-260,340,180);sun.castShadow=true;
+composer.addPass(new T.RenderPass(sc,cam));composer.addPass(bloomPass);composer.addPass(motionPass);composer.addPass(fxaaPass);
+const hemi=new T.HemisphereLight('#ffe5c7','#655044',1.05);sc.add(hemi);
+const sun=new T.DirectionalLight('#ffbd7a',2.05);sun.position.set(-260,340,180);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-420;sun.shadow.camera.right=420;sun.shadow.camera.top=420;sun.shadow.camera.bottom=-420;sun.shadow.camera.near=1;sun.shadow.camera.far=1000;sun.shadow.bias=-.00022;sun.shadow.radius=5;sc.add(sun);
 const fill=new T.DirectionalLight('#b7d9ff',.32);fill.position.set(180,100,-220);sc.add(fill);
 const mats={},mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c})),cube=new T.BoxGeometry(1,1,1);
 function box(w,h,d,c,x,y,z,parent=sc){const m=new T.Mesh(cube,typeof c=='string'?mat(c):c);m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m}
-box(2000,2,1400,'#8fae58',800,-2,420);
+const groundCanvas=document.createElement('canvas');groundCanvas.width=groundCanvas.height=512;const gg=groundCanvas.getContext('2d');gg.fillStyle='#879b5a';gg.fillRect(0,0,512,512);for(let i=0;i<18000;i++){const n=65+Math.random()*110;gg.fillStyle='rgba('+(n*.72|0)+','+(n|0)+','+(n*.48|0)+','+(Math.random()*.16)+')';gg.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*3)}const groundTex=new T.CanvasTexture(groundCanvas);groundTex.wrapS=groundTex.wrapT=T.RepeatWrapping;groundTex.repeat.set(18,14);const groundMat=new T.MeshStandardMaterial({color:'#c2c39a',map:groundTex,roughness:.88,metalness:.035});box(2000,2,1400,groundMat,800,-2,420);
 function strip(x1,z1,x2,z2,w,c,y){const m=box(w,.4,Math.hypot(x2-x1,z2-z1),c,(x1+x2)/2,y,(z1+z2)/2);m.rotation.y=Math.atan2(x2-x1,z2-z1)}
-S.forEach((s,n)=>{for(let i=0;i<s.length-2;i+=2){const a=s.slice(i,i+4);strip(...a,38,'#c9a893',-.8+n*.001);strip(...a,30,'#55575c',-.4+n*.001);{const[x1,z1,x2,z2]=a,l=Math.hypot(x2-x1,z2-z1);for(let d=4;d<l-6;d+=14)strip(x1+(x2-x1)*d/l,z1+(z2-z1)*d/l,x1+(x2-x1)*(d+6)/l,z1+(z2-z1)*(d+6)/l,1,'#eee',0+n*.001)}}});
+S.forEach((s,n)=>{for(let i=0;i<s.length-2;i+=2){const a=s.slice(i,i+4);strip(...a,38,'#c9a893',-.8+n*.001);strip(...a,30,new T.MeshStandardMaterial({color:'#45474a',roughness:.94,metalness:.025}),-.4+n*.001);{const[x1,z1,x2,z2]=a,l=Math.hypot(x2-x1,z2-z1);for(let d=4;d<l-6;d+=14)strip(x1+(x2-x1)*d/l,z1+(z2-z1)*d/l,x1+(x2-x1)*(d+6)/l,z1+(z2-z1)*(d+6)/l,1,'#eee',0+n*.001)}}});
 strip(530,-40,140,560,60,'#3f8fb5',-.6);strip(1185,0,1345,830,36,'#44474b',-.3);
 function facade(c){const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,64,64);
 for(const x of[10,40])for(const y of[8,30]){g.fillStyle='#eee';g.fillRect(x-2,y-2,18,17);g.fillStyle='#34485c';g.fillRect(x,y,14,13)}g.fillStyle='#6b4330';g.fillRect(26,46,12,18);g.fillStyle='#333';for(const x of[6,36]){g.fillRect(x,24,26,2);for(let i=0;i<26;i+=5)g.fillRect(x+i,18,1,7)}g.fillStyle='#0002';g.fillRect(0,0,64,4);
@@ -112,6 +126,7 @@ const tail=new T.MeshPhysicalMaterial({color:'#a90e1b',emissive:'#9d0712',emissi
 const black=new T.MeshStandardMaterial({color:'#171b20',roughness:.7,metalness:.18});
 const cyl=new T.CylinderGeometry(3.1,3.1,2.1,18);
 function wheel(x,z){const w=new T.Mesh(cyl,rubber);w.rotation.z=Math.PI/2;w.position.set(x,3.1,z);g.add(w);const hub=new T.Mesh(new T.CylinderGeometry(1.45,1.45,2.2,12),rim);hub.rotation.z=Math.PI/2;hub.position.set(x,3.1,z);g.add(hub);const cap=new T.Mesh(new T.CylinderGeometry(.55,.55,2.25,12),chrome);cap.rotation.z=Math.PI/2;cap.position.set(x,3.1,z);g.add(cap)}
+const aoMat=new T.MeshBasicMaterial({color:'#171b20',transparent:true,opacity:.22,depthWrite:false});const ao=new T.Mesh(new T.CircleGeometry(8.7,40),aoMat);ao.rotation.x=-Math.PI/2;ao.position.set(0,.035,0);ao.scale.set(1.05,1.55,1);g.add(ao);
 // Carrocería: taxi redondeado y aerodinámico; tráfico con carrocerías variadas
 if(isTaxi){
 const body=new T.Mesh(new T.SphereGeometry(1,48,28),paint);body.scale.set(5.72,1.98,11.35);body.position.set(0,5.15,0);g.add(body);
@@ -225,8 +240,8 @@ for(let k=0;k<8;k++){const a=k*Math.PI/4;const spoke=box(.16,.22,2.05,chrome,x*1
 }
 // Habitáculo visible a través de los cristales
 if(isTaxi){
-const upholstery=new T.MeshPhysicalMaterial({color:'#252b32',roughness:.92,bumpMap:grainTex,bumpScale:.12,sheen:0.65,sheenColor:new T.Color('#8a7770'),emissive:'#170d08',emissiveIntensity:.08});
-const leather=new T.MeshPhysicalMaterial({color:'#3b4249',roughness:.68,clearcoat:.18,bumpMap:grainTex,bumpScale:.055});
+const upholstery=new T.MeshPhysicalMaterial({color:'#252b32',roughness:.92,bumpMap:grainTex,bumpScale:.12,sheen:1,sheenRoughness:.82,sheenColor:new T.Color('#c2a99a'),emissive:'#24140f',emissiveIntensity:.12});
+const leather=new T.MeshPhysicalMaterial({color:'#3b4249',roughness:.76,clearcoat:.08,bumpMap:grainTex,bumpScale:.095,sheen:.55,sheenRoughness:.9});
 const dashboard=new T.MeshStandardMaterial({color:'#171d24',roughness:.62});
 const screenMat=new T.MeshBasicMaterial({color:'#62c8df'});
 // Salpicadero y consola central
@@ -333,7 +348,7 @@ const keys={},say=t=>{$('say').textContent=t;beep(t.startsWith('¡')?90:660,.25)
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 document.querySelectorAll('button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
-function size(){const w=$('v').clientWidth,q=$('v').clientHeight;ren.setSize(w,q);cam.aspect=w/q;cam.updateProjectionMatrix()}addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+function size(){const w=$('v').clientWidth,q=$('v').clientHeight;ren.setSize(w,q);composer.setSize(w,q);fxaaPass.material.uniforms.resolution.value.set(1/w,1/q);cam.aspect=w/q;cam.updateProjectionMatrix()}addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 addEventListener('resize',size);size();
 let steer=0,left=0,trips=0,best=0,view=0,night=false,hits=0;try{best=+localStorage.getItem('taxi-alq')||0}catch(e){}
 const who=['Vecina','Abuelo','Estudiante','Huertano'],lines=['Lléveme a @, y sin correr.','A @, por favor, que llego tarde.','¿Me acerca a @? Voy cargado de limones.','A @, que me están esperando.'];
@@ -344,9 +359,9 @@ $('night').onclick=()=>{night=!night;const k=night?'#101a36':'#9fd0f5';sc.backgr
 sc.traverse(obj=>{if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true}});
 sun.target.position.set(650,0,420);sc.add(sun.target);
 // Bruma volumétrica simulada con capas transparentes cálidas en el horizonte
-const hazeMat=new T.MeshBasicMaterial({color:'#f4c49b',transparent:true,opacity:.055,depthWrite:false,side:T.DoubleSide});
+const hazeMat=new T.MeshBasicMaterial({color:'#f4c49b',transparent:true,opacity:.075,depthWrite:false,side:T.DoubleSide});
 for(let n=0;n<3;n++){const haze=new T.Mesh(new T.PlaneGeometry(1900,100),hazeMat);haze.position.set(800,18+n*23,480-n*85);sc.add(haze)}
-//function loop(now){
+function loop(now){
 const dt=Math.min((now-last)/1000,.05);last=now;warn-=dt;crash-=dt;
 const gas=!doorBusy&&(keys.arrowup||keys.w),brake=!doorBusy&&(keys.arrowdown||keys.s),turn=doorBusy?0:(keys.arrowleft||keys.a?1:0)-(keys.arrowright||keys.d?1:0);
 v+=((gas?70:0)-(brake?90:0))*dt;v*=1-(gas?.4:1.2)*dt;v=Math.max(-25,Math.min(95,v));h+=(steer+=(turn-steer)*Math.min(1,dt*9))*2.1*dt*Math.max(-1,Math.min(1,v/22));
@@ -374,7 +389,7 @@ if(riding)left-=dt;
 $('hud').textContent=`${riding?'⏱ '+Math.max(0,Math.ceil(left))+' s · ':''}${money} € · Viajes ${trips} · Récord ${best} € · ${Math.round(Math.abs(v)*.6)} km/h · ${riding?'Destino':'Recoge en'}: ${goal[0]}`;
 $('say').style.top=$('hud').offsetHeight+16+'px';
 clouds.forEach(m=>{m.position.x=(m.position.x+200+4*dt)%1900-200;m.visible=!night});
-ren.render(sc,cam);requestAnimationFrame(loop)}
+composer.render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>
