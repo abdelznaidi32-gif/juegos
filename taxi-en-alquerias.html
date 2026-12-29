@@ -35,11 +35,13 @@ button{font:700 22px system-ui;color:#fff;background:#10172acc;border:2px solid 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE;
-const db=window.supabase.createClient('https://gdoozhdidlewckrjeyfk.supabase.co','sb_publishable_32DTC1aB5GE5nF6MHMKBzQ_0QopdR_i');
+window.addEventListener('error',e=>{const el=$('say');if(el)el.textContent='Error gráfico: '+(e.message||'no se pudo iniciar el juego')+' · Recarga la página.'});
+const db=window.supabase?.createClient?.('https://gdoozhdidlewckrjeyfk.supabase.co','sb_publishable_32DTC1aB5GE5nF6MHMKBzQ_0QopdR_i')||null;
 let taxiNickname='';
 try{taxiNickname=localStorage.getItem('taxi-alq-name')||''}catch(e){}
 async function refreshRanking(){
   const list=$('rankList'),status=$('rankStatus');
+  if(!db){status.textContent='Ranking sin conexión; el juego funciona igualmente';list.innerHTML='<li>Ranking no disponible</li>';return;}
   try{
     const {data,error}=await db.from('taxi_alquerias_scores').select('nickname,score,trips').order('score',{ascending:false}).order('trips',{ascending:false}).order('created_at',{ascending:true}).limit(10);
     if(error)throw error;
@@ -48,6 +50,7 @@ async function refreshRanking(){
   }catch(e){status.textContent='Ranking no disponible ahora mismo';}
 }
 async function submitTaxiScore(score,trips){
+  if(!db){$('rankStatus').textContent='Récord local; ranking sin conexión';return;}
   if(!taxiNickname){const n=window.prompt('¿Qué nombre ponemos en el ranking? (2–18 caracteres)','Taxista');if(!n||n.trim().length<2)return;taxiNickname=n.trim().slice(0,18);try{localStorage.setItem('taxi-alq-name',taxiNickname)}catch(e){}}
   const {error}=await db.from('taxi_alquerias_scores').insert({nickname:taxiNickname,score,trips});
   if(error){$('rankStatus').textContent='No se pudo guardar el récord';return;}
