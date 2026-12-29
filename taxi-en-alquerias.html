@@ -100,16 +100,31 @@ function beep(f,d){if(!ac)return;const o=ac.createOscillator(),n=ac.createGain()
 const realHorn=new Audio('https://www.myinstants.com/media/sounds/coche-claxon.mp3');realHorn.preload='auto';realHorn.volume=.85;
 function horn(){audio();try{realHorn.pause();realHorn.currentTime=0;const p=realHorn.play();if(p&&p.catch)p.catch(()=>beep(390,.4))}catch(e){beep(390,.4)}}
 function doorSound(){
-  audio();if(!ac)return;
+  audio();
+  if(!ac)return;
+  if(ac.state==='suspended')ac.resume();
   const t=ac.currentTime;
-  const thud=ac.createOscillator(),thudGain=ac.createGain();
-  thud.type='sine';thud.frequency.setValueAtTime(105,t);thud.frequency.exponentialRampToValueAtTime(48,t+.19);
-  thudGain.gain.setValueAtTime(.0001,t);thudGain.gain.exponentialRampToValueAtTime(.13,t+.012);thudGain.gain.exponentialRampToValueAtTime(.0001,t+.22);
-  thud.connect(thudGain).connect(ac.destination);thud.start(t);thud.stop(t+.23);
-  const click=ac.createOscillator(),clickGain=ac.createGain();
-  click.type='triangle';click.frequency.setValueAtTime(720,t+.045);click.frequency.exponentialRampToValueAtTime(260,t+.11);
-  clickGain.gain.setValueAtTime(.0001,t+.04);clickGain.gain.exponentialRampToValueAtTime(.055,t+.052);clickGain.gain.exponentialRampToValueAtTime(.0001,t+.14);
-  click.connect(clickGain).connect(ac.destination);click.start(t+.04);click.stop(t+.15);
+  // Golpe grave de la puerta
+  const thud=ac.createOscillator(),tg=ac.createGain();
+  thud.type='sine';
+  thud.frequency.setValueAtTime(125,t);
+  thud.frequency.exponentialRampToValueAtTime(42,t+.24);
+  tg.gain.setValueAtTime(.0001,t);
+  tg.gain.exponentialRampToValueAtTime(.32,t+.012);
+  tg.gain.exponentialRampToValueAtTime(.0001,t+.3);
+  thud.connect(tg).connect(ac.destination);
+  thud.start(t);thud.stop(t+.31);
+  // Pequeño ruido mecánico para simular el cierre
+  const count=Math.floor(ac.sampleRate*.16);
+  const buffer=ac.createBuffer(1,count,ac.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<count;i++)data[i]=(Math.random()*2-1)*(1-i/count);
+  const noise=ac.createBufferSource(),filter=ac.createBiquadFilter(),ng=ac.createGain();
+  noise.buffer=buffer;filter.type='lowpass';filter.frequency.value=1450;
+  ng.gain.setValueAtTime(.0001,t+.035);
+  ng.gain.exponentialRampToValueAtTime(.22,t+.05);
+  ng.gain.exponentialRampToValueAtTime(.0001,t+.2);
+  noise.connect(filter).connect(ng).connect(ac.destination);
+  noise.start(t+.035);
 }
 function speakCustomer(text,index=0){
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
