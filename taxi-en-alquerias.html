@@ -97,6 +97,18 @@ for(const[a,b]of[[540,165],[622,160],[745,158],[380,280],[410,295],[355,330]]){b
 const people=[];for(let i=0;i<36;i++){const s=S[i%S.length],g=new T.Group();box(4,7,3,['#d33','#36c','#393','#c6c','#333'][i%5],0,6,0,g);box(3,3,3,'#e2ad84',0,11.5,0,g);box(3,3,2,'#223',0,1.5,0,g);sc.add(g);people.push({g,s,t:i*.137%1,d:i%2?1:-1})}
 let ac,motor;function audio(){if(ac)return ac.resume();try{ac=new AudioContext();motor=ac.createOscillator();const n=ac.createGain();n.gain.value=.025;motor.type='sawtooth';motor.connect(n).connect(ac.destination);motor.start()}catch(e){}}
 function beep(f,d){if(!ac)return;const o=ac.createOscillator(),n=ac.createGain();o.type='square';o.frequency.value=f;n.gain.value=.07;o.connect(n).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function speakCustomer(text,index=0){
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  const voices=window.speechSynthesis.getVoices();
+  const spanish=voices.filter(v=>/^es(-|_)/i.test(v.lang));
+  if(spanish.length)u.voice=spanish[index%spanish.length];
+  u.lang=spanish.length?spanish[index%spanish.length].lang:'es-ES';
+  u.rate=[.94,1.02,.9,1][index%4];u.pitch=[1.08,.88,.96,1.12][index%4];u.volume=1;
+  window.speechSynthesis.speak(u);
+}
+
 addEventListener('pointerdown',audio);addEventListener('keydown',e=>{audio();if(e.key==' '){e.preventDefault();if(!e.repeat)beep(370,.4)}});
 document.querySelector('[aria-label=Claxon]').addEventListener('pointerdown',()=>{audio();beep(370,.4)});
 const mc=$('map').getContext('2d'),mx=a=>(a-200)*.12,my=b=>b*.12;
@@ -125,10 +137,10 @@ if(k.t>1){if(j+4<s.length){k.i++;k.t=0}else k.d=-1}if(k.t<0){if(k.i){k.i--;k.t=1
 const q=k.i*2,dx=s[q+2]-s[q],dz=s[q+3]-s[q+1],n=Math.hypot(dx,dz),px=s[q]+dx*k.t-dz/n*7*k.d,pz=s[q+1]+dz*k.t+dx/n*7*k.d;
 k.m.position.set(px,0,pz);k.m.rotation.y=Math.atan2(dx*k.d,dz*k.d);
 if(crash<0&&Math.hypot(px-x,pz-z)<13){crash=2;warn=2;v*=-.3;money-=5;tip=Math.max(0,tip-3);say('¡Golpe! Multa de 5 €.')}}
-if(riding&&v>60&&warn<0){warn=3;tip=Math.max(0,tip-1);say('Cliente: «¡Despacio, hijo, que el corazón no aguanta!»')}
+if(riding&&v>60&&warn<0){warn=3;tip=Math.max(0,tip-1);say('Cliente: «¡Despacio, hijo, que el corazón no aguanta!»');speakCustomer('¡Despacio, por favor, que vamos demasiado rápido!',1)}
 if(Math.hypot(goal[1]-x,goal[2]-z)<22&&Math.abs(v)<8){
-if(riding){const stars='★'.repeat(Math.max(1,Math.ceil(tip/2)));const bonus=left>0?3:0;money+=8+tip+bonus;trips++;let up2='';if(trips%3==0&&traffic.length<11){traffic.push({m:car('#7a3fa0'),s:S[(trips*5+1)%S.length],i:0,t:0,d:1});up2=` ¡Nivel ${trips/3+1}: más tráfico!`}if(money>best){best=money;try{localStorage.setItem('taxi-alq',best)}catch(e){}submitTaxiScore(best,trips)}say(`Cliente: «Gracias.» ${stars} Cobras 8 € y ${tip} € de propina.${bonus?' +3 € por llegar a tiempo.':''}${up2}`);riding=false;pick()}
-else{riding=true;tip=6;pick();left=Math.hypot(goal[1]-x,goal[2]-z)/22+12;say(`${who[trips%4]}: «${lines[trips%4].replace('@',goal[0])}»`)}}
+if(riding){const stars='★'.repeat(Math.max(1,Math.ceil(tip/2)));const bonus=left>0?3:0;money+=8+tip+bonus;trips++;let up2='';if(trips%3==0&&traffic.length<11){traffic.push({m:car('#7a3fa0'),s:S[(trips*5+1)%S.length],i:0,t:0,d:1});up2=` ¡Nivel ${trips/3+1}: más tráfico!`}if(money>best){best=money;try{localStorage.setItem('taxi-alq',best)}catch(e){}submitTaxiScore(best,trips)}say(`Cliente: «Gracias.» ${stars} Cobras 8 € y ${tip} € de propina.${bonus?' +3 € por llegar a tiempo.':''}${up2}`);speakCustomer('Gracias por el viaje. Ha sido muy amable.',trips%4);riding=false;pick()}
+else{riding=true;tip=6;pick();left=Math.hypot(goal[1]-x,goal[2]-z)/22+12;say(`${who[trips%4]}: «${lines[trips%4].replace('@',goal[0])}»`);speakCustomer(lines[trips%4].replace('@',goal[0]),trips%4)}}
 for(const p of people){const[a,b,c,d]=p.s,u=c-a,w=d-b,l=Math.hypot(u,w);p.t+=p.d*7*dt/l;if(p.t>1||p.t<0){p.d*=-1;p.t=Math.max(0,Math.min(1,p.t))}const px=a+u*p.t-w/l*16,pz=b+w*p.t+u/l*16;p.g.position.set(px,Math.abs(Math.sin(now/120+p.t*40))*.8,pz);p.g.rotation.y=Math.atan2(u*p.d,w*p.d);if(crash<0&&Math.abs(v)>5&&Math.hypot(px-x,pz-z)<9){crash=2;warn=2;v=0;money-=10;tip=0;say('¡Cuidado con los peatones! Multa de 10 €.')}}
 if(motor)motor.frequency.value=45+Math.abs(v)*1.6;ring.scale.setScalar(1+Math.sin(now/200)*.12);minimap();
 ring.position.set(goal[1],2,goal[2]);const a=Math.atan2(goal[1]-x,goal[2]-z);arrow.position.set(x,23,z);arrow.rotation.y=a;
