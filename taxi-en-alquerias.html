@@ -32,15 +32,6 @@ button{font:700 22px system-ui;color:#fff;background:#10172acc;border:2px solid 
 <button data-k="arrowup" style="right:12px" aria-label="Acelerar">▲</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/AfterimageShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/AfterimagePass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE;
@@ -74,14 +65,10 @@ const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.28;
 ren.outputEncoding=T.sRGBEncoding;
-const composer=new T.EffectComposer(ren);
-const bloomPass=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.48,.72,.78);
-const motionPass=new T.AfterimagePass(.91);
-const fxaaPass=new T.ShaderPass(T.FXAAShader);
 $('v').prepend(ren.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#f2b77f');sc.fog=new T.FogExp2('#e7b58d',.00082);
 const cam=new T.PerspectiveCamera(65,1,1,900);
-composer.addPass(new T.RenderPass(sc,cam));composer.addPass(bloomPass);composer.addPass(motionPass);composer.addPass(fxaaPass);
+
 const hemi=new T.HemisphereLight('#ffe5c7','#655044',1.05);sc.add(hemi);
 const sun=new T.DirectionalLight('#ffbd7a',2.05);sun.position.set(-260,340,180);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-420;sun.shadow.camera.right=420;sun.shadow.camera.top=420;sun.shadow.camera.bottom=-420;sun.shadow.camera.near=1;sun.shadow.camera.far=1000;sun.shadow.bias=-.00022;sun.shadow.radius=5;sc.add(sun);
@@ -349,7 +336,7 @@ const keys={},say=t=>{$('say').textContent=t;beep(t.startsWith('¡')?90:660,.25)
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 document.querySelectorAll('button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
-function size(){const w=$('v').clientWidth,q=$('v').clientHeight;ren.setSize(w,q);composer.setSize(w,q);fxaaPass.material.uniforms.resolution.value.set(1/w,1/q);cam.aspect=w/q;cam.updateProjectionMatrix()}addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+function size(){const w=$('v').clientWidth,q=$('v').clientHeight;ren.setSize(w,q);cam.aspect=w/q;cam.updateProjectionMatrix()}addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 addEventListener('resize',size);size();
 let steer=0,left=0,trips=0,best=0,view=0,night=false,hits=0;try{best=+localStorage.getItem('taxi-alq')||0}catch(e){}
 const who=['Vecina','Abuelo','Estudiante','Huertano'],lines=['Lléveme a @, y sin correr.','A @, por favor, que llego tarde.','¿Me acerca a @? Voy cargado de limones.','A @, que me están esperando.'];
@@ -390,7 +377,7 @@ if(riding)left-=dt;
 $('hud').textContent=`${riding?'⏱ '+Math.max(0,Math.ceil(left))+' s · ':''}${money} € · Viajes ${trips} · Récord ${best} € · ${Math.round(Math.abs(v)*.6)} km/h · ${riding?'Destino':'Recoge en'}: ${goal[0]}`;
 $('say').style.top=$('hud').offsetHeight+16+'px';
 clouds.forEach(m=>{m.position.x=(m.position.x+200+4*dt)%1900-200;m.visible=!night});
-composer.render();requestAnimationFrame(loop)}
+ren.render(sc,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
 </body>
