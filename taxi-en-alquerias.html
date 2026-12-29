@@ -85,7 +85,20 @@ for(const[r,y,c]of[[24,.6,'#eee'],[20,1.4,'#5c8f2e']]){const m=new T.Mesh(new T.
 const puff=new T.SphereGeometry(1,8,6),white=new T.MeshBasicMaterial({color:'#fff',fog:false,transparent:true,opacity:.85});
 const clouds=[];for(let i=0;i<24;i++){const m=new T.Mesh(puff,white);m.scale.set(45+i%4*12,12,22);m.position.set(i*263%1900-200,190+i%3*18,i*419%1500-350);sc.add(m);clouds.push(m)}
 function car(c,isTaxi=false,variant=0){
-const g=new T.Group(),paint=new T.MeshLambertMaterial({color:c}),glass=new T.MeshLambertMaterial({color:'#183448',transparent:true,opacity:.9}),rubber=mat('#17191c'),rim=mat('#aeb8bf'),chrome=mat('#d7dce0'),lamp=mat('#fff2b0'),tail=mat('#e51d28'),black=mat('#252a30');
+const g=new T.Group();
+// Microtextura procedural para que las superficies no parezcan colores planos
+const grain=document.createElement('canvas');grain.width=128;grain.height=128;
+const gc=grain.getContext('2d');gc.fillStyle='#888';gc.fillRect(0,0,128,128);
+for(let n=0;n<2600;n++){const v=105+Math.floor(Math.random()*55);gc.fillStyle='rgba('+v+','+v+','+v+',.22)';gc.fillRect(Math.random()*128,Math.random()*128,1,1)}
+const grainTex=new T.CanvasTexture(grain);grainTex.wrapS=grainTex.wrapT=T.RepeatWrapping;grainTex.repeat.set(3,3);
+const paint=new T.MeshPhysicalMaterial({color:c,metalness:.22,roughness:.24,clearcoat:.92,clearcoatRoughness:.16,bumpMap:grainTex,bumpScale:.018});
+const glass=new T.MeshPhysicalMaterial({color:'#244252',metalness:.28,roughness:.12,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.88});
+const rubber=new T.MeshStandardMaterial({color:'#111316',roughness:.94,metalness:0,bumpMap:grainTex,bumpScale:.09});
+const rim=new T.MeshStandardMaterial({color:'#aeb9c2',metalness:.88,roughness:.2});
+const chrome=new T.MeshStandardMaterial({color:'#e0e5e9',metalness:.96,roughness:.13});
+const lamp=new T.MeshPhysicalMaterial({color:'#fff1c4',emissive:'#ffdc83',emissiveIntensity:.32,roughness:.18,metalness:.08,clearcoat:1});
+const tail=new T.MeshPhysicalMaterial({color:'#a90e1b',emissive:'#9d0712',emissiveIntensity:.42,roughness:.22,clearcoat:1});
+const black=new T.MeshStandardMaterial({color:'#171b20',roughness:.7,metalness:.18});
 const cyl=new T.CylinderGeometry(3.1,3.1,2.1,18);
 function wheel(x,z){const w=new T.Mesh(cyl,rubber);w.rotation.z=Math.PI/2;w.position.set(x,3.1,z);g.add(w);const hub=new T.Mesh(new T.CylinderGeometry(1.45,1.45,2.2,12),rim);hub.rotation.z=Math.PI/2;hub.position.set(x,3.1,z);g.add(hub);const cap=new T.Mesh(new T.CylinderGeometry(.55,.55,2.25,12),chrome);cap.rotation.z=Math.PI/2;cap.position.set(x,3.1,z);g.add(cap)}
 // Carrocería: taxi redondeado y aerodinámico; tráfico con carrocerías variadas
