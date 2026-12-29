@@ -16,6 +16,34 @@ button{font:700 22px system-ui;color:#fff;background:#10172acc;border:2px solid 
 #ranking{position:absolute;right:8px;top:8px;width:min(230px,48vw);max-height:42vh;overflow:auto;background:#10172aeF;border:1px solid #ffffff55;border-radius:10px;padding:9px;font-size:12px;z-index:3;pointer-events:auto}
 #ranking h3{margin:0 0 6px;font-size:14px;color:#ffd75e}#ranking ol{margin:0;padding-left:22px}#ranking li{padding:2px 0}#ranking small{color:#cbd5e1}#ranking button{position:static;width:auto;height:auto;font-size:12px;padding:4px 8px;margin-top:6px;border-width:1px}#rankStatus{color:#cbd5e1;font-size:11px}
 </style>
+
+<style>
+*{box-sizing:border-box}
+#v{isolation:isolate;overflow:hidden}
+#hud{z-index:4;max-width:calc(100vw - 260px);min-height:38px;line-height:1.35;box-shadow:0 2px 8px #0004}
+#say{z-index:4;max-width: min(760px,calc(100vw - 24px));margin:auto;left:12px;right:12px;padding:8px 14px;line-height:1.35;box-shadow:0 2px 8px #0004}
+#ranking{z-index:5;box-shadow:0 3px 12px #0005}
+#map{z-index:2;border:1px solid #ffffff66;box-shadow:0 2px 8px #0005}
+button{z-index:4;box-shadow:0 2px 8px #0005;cursor:pointer;touch-action:none}
+#cam,#night{width:48px;height:48px;font-size:19px;right:10px}
+#cam{top:calc(50% - 58px)}#night{top:calc(50% + 2px)}
+@media(max-width:600px){
+ html,body{font-size:13px}
+ #hud{max-width:calc(100vw - 18px);right:9px;top:8px;font-size:12px;padding:7px 9px}
+ #say{top:58px;font-size:12px;padding:7px 10px}
+ #ranking{top:104px;right:8px;width:min(174px,46vw);max-height:27vh;padding:7px;font-size:10px}
+ #ranking h3{font-size:12px}
+ #map{width:132px;height:86px;right:8px;bottom:84px}
+ button{width:54px;height:54px;font-size:19px}
+ #cam,#night{width:42px;height:42px;font-size:16px;right:8px}
+ #cam{top:calc(50% - 52px)}#night{top:calc(50% + 2px)}
+}
+@media(max-height:520px){
+ #ranking{max-height:24vh}
+ #map{width:112px;height:72px;bottom:72px}
+ button{width:48px;height:48px}
+}
+</style>
 </head>
 <body>
 <div id="v">
@@ -398,7 +426,7 @@ const who=['Vecina','Abuelo','Estudiante','Huertano'],lines=['Lléveme a @, y si
 const lamps=[];for(const s of S)for(let i=0;i<s.length-2;i+=2){const[a,b,c,d]=s.slice(i,i+4),l=Math.hypot(c-a,d-b),px=(a+c)/2+(d-b)/l*18,pz=(b+d)/2-(c-a)/l*18;if(dist(px,pz)<17)continue;const pole=new T.Mesh(new T.CylinderGeometry(.42,.68,19,8),mat('#55565a'));pole.position.set(px,9.5,pz);sc.add(pole);const arm=box(5,.65,.65,'#55565a',px+(c-a)/l*2.2,19,pz+(d-b)/l*2.2);arm.rotation.y=Math.atan2(c-a,d-b);const head=new T.Mesh(new T.BoxGeometry(3.2,.65,1.7),new T.MeshLambertMaterial({color:'#e4d7ae'}));head.position.set(px+(c-a)/l*4.2,18.3,pz+(d-b)/l*4.2);sc.add(head);lamps.push(head)}
 $('cam').onclick=()=>view=(view+1)%3;
 $('night').onclick=()=>{night=!night;const k=night?'#101a36':'#9fd0f5';sc.background.set(k);sc.fog.color.set(k);hemi.intensity=night?.35:.8;sun.intensity=night?.1:.6;lamps.forEach(m=>m.material.color.set(night?'#ffe08a':'#777'))};
-// Sombras suaves, recepción de luz y acabado cinematográfico en toda la escena
+// Renderizado sencillo y ligero; se mantienen desactivados los efectos cinematográficos.
 
 function loop(now){
 const dt=Math.min((now-last)/1000,.05);last=now;warn-=dt;crash-=dt;
