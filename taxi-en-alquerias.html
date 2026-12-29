@@ -99,6 +99,18 @@ let ac,motor,motorGain,idleMotor;function audio(){if(ac){if(ac.state==='suspende
 function beep(f,d){if(!ac)return;const o=ac.createOscillator(),n=ac.createGain();o.type='square';o.frequency.value=f;n.gain.value=.07;o.connect(n).connect(ac.destination);o.start();n.gain.setTargetAtTime(.0001,ac.currentTime+d*.65,.04);o.stop(ac.currentTime+d)}
 const realHorn=new Audio('https://www.myinstants.com/media/sounds/coche-claxon.mp3');realHorn.preload='auto';realHorn.volume=.85;
 function horn(){audio();try{realHorn.pause();realHorn.currentTime=0;const p=realHorn.play();if(p&&p.catch)p.catch(()=>beep(390,.4))}catch(e){beep(390,.4)}}
+function doorSound(){
+  audio();if(!ac)return;
+  const t=ac.currentTime;
+  const thud=ac.createOscillator(),thudGain=ac.createGain();
+  thud.type='sine';thud.frequency.setValueAtTime(105,t);thud.frequency.exponentialRampToValueAtTime(48,t+.19);
+  thudGain.gain.setValueAtTime(.0001,t);thudGain.gain.exponentialRampToValueAtTime(.13,t+.012);thudGain.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  thud.connect(thudGain).connect(ac.destination);thud.start(t);thud.stop(t+.23);
+  const click=ac.createOscillator(),clickGain=ac.createGain();
+  click.type='triangle';click.frequency.setValueAtTime(720,t+.045);click.frequency.exponentialRampToValueAtTime(260,t+.11);
+  clickGain.gain.setValueAtTime(.0001,t+.04);clickGain.gain.exponentialRampToValueAtTime(.055,t+.052);clickGain.gain.exponentialRampToValueAtTime(.0001,t+.14);
+  click.connect(clickGain).connect(ac.destination);click.start(t+.04);click.stop(t+.15);
+}
 function speakCustomer(text,index=0){
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
   window.speechSynthesis.cancel();
@@ -141,8 +153,8 @@ k.m.position.set(px,0,pz);k.m.rotation.y=Math.atan2(dx*k.d,dz*k.d);
 if(crash<0&&Math.hypot(px-x,pz-z)<13){crash=2;warn=2;v*=-.3;money-=5;tip=Math.max(0,tip-3);say('¡Golpe! Multa de 5 €.')}}
 if(riding&&v>60&&warn<0){warn=3;tip=Math.max(0,tip-1);say('Cliente: «¡Despacio, hijo, que el corazón no aguanta!»');speakCustomer('¡Despacio, por favor, que vamos demasiado rápido!',1)}
 if(Math.hypot(goal[1]-x,goal[2]-z)<22&&Math.abs(v)<8){
-if(riding){const stars='★'.repeat(Math.max(1,Math.ceil(tip/2)));const bonus=left>0?3:0;money+=8+tip+bonus;trips++;let up2='';if(trips%3==0&&traffic.length<11){traffic.push({m:car('#7a3fa0'),s:S[(trips*5+1)%S.length],i:0,t:0,d:1});up2=` ¡Nivel ${trips/3+1}: más tráfico!`}if(money>best){best=money;try{localStorage.setItem('taxi-alq',best)}catch(e){}submitTaxiScore(best,trips)}say(`Cliente: «Gracias.» ${stars} Cobras 8 € y ${tip} € de propina.${bonus?' +3 € por llegar a tiempo.':''}${up2}`);speakCustomer('Gracias por el viaje. Ha sido muy amable.',trips%4);riding=false;pick()}
-else{riding=true;tip=6;pick();left=Math.hypot(goal[1]-x,goal[2]-z)/22+12;say(`${who[trips%4]}: «${lines[trips%4].replace('@',goal[0])}»`);speakCustomer(lines[trips%4].replace('@',goal[0]),trips%4)}}
+if(riding){doorSound();const stars='★'.repeat(Math.max(1,Math.ceil(tip/2)));const bonus=left>0?3:0;money+=8+tip+bonus;trips++;let up2='';if(trips%3==0&&traffic.length<11){traffic.push({m:car('#7a3fa0'),s:S[(trips*5+1)%S.length],i:0,t:0,d:1});up2=` ¡Nivel ${trips/3+1}: más tráfico!`}if(money>best){best=money;try{localStorage.setItem('taxi-alq',best)}catch(e){}submitTaxiScore(best,trips)}say(`Cliente: «Gracias.» ${stars} Cobras 8 € y ${tip} € de propina.${bonus?' +3 € por llegar a tiempo.':''}${up2}`);speakCustomer('Gracias por el viaje. Ha sido muy amable.',trips%4);riding=false;pick()}
+else{doorSound();riding=true;tip=6;pick();left=Math.hypot(goal[1]-x,goal[2]-z)/22+12;say(`${who[trips%4]}: «${lines[trips%4].replace('@',goal[0])}»`);speakCustomer(lines[trips%4].replace('@',goal[0]),trips%4)}}
 for(const p of people){const[a,b,c,d]=p.s,u=c-a,w=d-b,l=Math.hypot(u,w);p.t+=p.d*7*dt/l;if(p.t>1||p.t<0){p.d*=-1;p.t=Math.max(0,Math.min(1,p.t))}const px=a+u*p.t-w/l*16,pz=b+w*p.t+u/l*16;p.g.position.set(px,Math.abs(Math.sin(now/120+p.t*40))*.8,pz);p.g.rotation.y=Math.atan2(u*p.d,w*p.d);if(crash<0&&Math.abs(v)>5&&Math.hypot(px-x,pz-z)<9){crash=2;warn=2;v=0;money-=10;tip=0;say('¡Cuidado con los peatones! Multa de 10 €.')}}
 if(motor){motor.frequency.setTargetAtTime(42+Math.abs(v)*1.65+(gas?16:0),ac.currentTime,.08);motorGain.gain.setTargetAtTime(.012+Math.abs(v)*.00032+(gas?.018:0),ac.currentTime,.12);idleMotor.frequency.setTargetAtTime(25+Math.abs(v)*.18,ac.currentTime,.15)}ring.scale.setScalar(1+Math.sin(now/200)*.12);minimap();
 ring.position.set(goal[1],2,goal[2]);const a=Math.atan2(goal[1]-x,goal[2]-z);arrow.position.set(x,23,z);arrow.rotation.y=a;
