@@ -191,6 +191,30 @@ for(const x of[-3.8,3.8]){const ex=new T.Mesh(new T.CylinderGeometry(.42,.5,1.15
 for(const x of[-5.7,5.7])for(const z of[-6.8,6.8]){
 for(let k=0;k<8;k++){const a=k*Math.PI/4;const spoke=box(.16,.22,2.05,chrome,x*1.19,3.1+Math.cos(a)*.75,z+Math.sin(a)*.75,g);spoke.rotation.x=a}
 }
+// Detalles premium exclusivos del taxi
+if(isTaxi){
+const darkRubber=new T.MeshStandardMaterial({color:'#171c22',roughness:.8});
+const amber=new T.MeshStandardMaterial({color:'#ffad24',emissive:'#ff8a00',emissiveIntensity:.65});
+const clearLamp=new T.MeshStandardMaterial({color:'#eaf5ff',emissive:'#b9dcff',emissiveIntensity:.3});
+// Intermitentes laterales y repetidores integrados
+for(const side of[-1,1]){
+const repeater=new T.Mesh(new T.SphereGeometry(.22,12,8),amber);repeater.scale.set(.35,.65,1.35);repeater.position.set(side*5.72,6.1,6.7);g.add(repeater);
+// Retrovisores con base y carcasa más definida
+const stem=new T.Mesh(new T.CylinderGeometry(.12,.17,.9,8),darkRubber);stem.position.set(side*5.45,9.7,5.25);stem.rotation.z=side*.28;g.add(stem);
+const mirror=new T.Mesh(new T.SphereGeometry(1,16,10),chrome);mirror.scale.set(.62,.42,.9);mirror.position.set(side*6.05,10.05,5.35);g.add(mirror);
+}
+// Limpiaparabrisas dobles sobre el parabrisas
+for(const x of[-2.25,2.25]){
+const wiper=new T.Mesh(new T.BoxGeometry(.13,.12,2.15),darkRubber);wiper.position.set(x,8.35,6.05);wiper.rotation.x=-.18;wiper.rotation.y=x*.035;g.add(wiper);
+}
+// Antena corta y elegante en la parte trasera del techo
+const antenna=new T.Mesh(new T.CylinderGeometry(.035,.09,1.55,8),darkRubber);antenna.position.set(3.35,11.65,-3.9);antenna.rotation.z=-.16;g.add(antenna);
+// Faros antiniebla y pequeños reflectores traseros
+for(const x of[-2.65,2.65]){
+const fog=new T.Mesh(new T.SphereGeometry(.38,14,10),clearLamp);fog.scale.set(1,.8,.32);fog.position.set(x,4.35,10.93);g.add(fog);
+const reflector=new T.Mesh(new T.SphereGeometry(.28,12,8),tail);reflector.scale.set(1,.65,.25);reflector.position.set(x,4.35,-10.93);g.add(reflector);
+}
+}
 sc.add(g);return g}
 
 const taxi=car('#f4f4ef',true);
