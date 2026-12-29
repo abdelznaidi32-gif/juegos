@@ -126,7 +126,9 @@ function facade(c){const k=document.createElement('canvas');k.width=k.height=64;
 for(const x of[10,40])for(const y of[8,30]){g.fillStyle='#eee';g.fillRect(x-2,y-2,18,17);g.fillStyle='#34485c';g.fillRect(x,y,14,13)}g.fillStyle='#6b4330';g.fillRect(26,46,12,18);g.fillStyle='#333';for(const x of[6,36]){g.fillRect(x,24,26,2);for(let i=0;i<26;i+=5)g.fillRect(x+i,18,1,7)}g.fillStyle='#0002';g.fillRect(0,0,64,4);
 const m=new T.MeshLambertMaterial({map:new T.CanvasTexture(k)}),r=mat('#b5553c');return[m,m,r,r,m,m]}
 const fronts=['#e8c9a0','#f1e6d2','#d99a7a','#c9775a','#e9d27f'].map(facade);
-for(let a=230,i=0;a<2420;a+=38)for(let b=90;b<1320;b+=38,i++)if(inTown(a,b)&&dist(a,b)>43&&Math.hypot(a-590,b-125)>62&&Math.hypot(a-700,b-145)>60){const w=17+(i%3)*1.2,d=17+(i%4)*.8,h=18+i*7%16;box(w,h,d,fronts[i%5],a, h/2,b);box(w+1.2,1.4,d+1.2,'#a9503a',a,h+.6,b);if(i%3==0)box(w+2,1.1,d+2,['#2f7d5b','#c0392b','#d9a21b'][i%9/3|0],a,h-.7,b)}
+const civicKeepouts=[[590,125,72],[700,145,72],[770,240,54],[385,305,48],...places.map(p=>[p[1],p[2],34])];
+function buildingSite(a,b){return inTown(a,b)&&dist(a,b)>58&&civicKeepouts.every(([x,z,r])=>Math.hypot(a-x,b-z)>r)&&a>250&&b>100&&b<1280}
+for(let a=250,i=0;a<2400;a+=46)for(let b=110;b<1300;b+=46,i++)if(buildingSite(a,b)){const w=16+(i%3)*1.1,d=16+(i%4)*.7,h=17+i*7%15;box(w,h,d,fronts[i%5],a,h/2,b);box(w+1.2,1.4,d+1.2,'#a9503a',a,h+.6,b);if(i%3==0)box(w+2,1.1,d+2,['#2f7d5b','#c0392b','#d9a21b'][i%9/3|0],a,h-.7,b)}
 // Plazas y mobiliario urbano para dar más vida al centro
 function plaza(cx,cz,w,d){
   box(w,1,d,'#c7bda7',cx,-.35,cz);
@@ -328,7 +330,7 @@ const reflector=new T.Mesh(new T.SphereGeometry(.28,12,8),tail);reflector.scale.
 sc.add(g);return g}
 
 const taxi=car('#f4f4ef',true);
-const traffic=[['#f2f2f2',0],['#2e7d5b',4],['#2c62b8',14],['#e6b422',6],['#999999',18]].map(([c,n],i)=>({m:car(c,false,i),s:S[n],i:0,t:0,d:1}));
+const traffic=[['#f2f2f2',0],['#2e7d5b',4],['#2c62b8',14],['#e6b422',6],['#999999',18],['#d65b35',20],['#ffffff',22],['#5577a8',27],['#d2b34a',30],['#777777',32]].map(([c,n],i)=>({m:car(c,false,i%5),s:S[n],i:0,t:0,d:i%2? -1:1}));
 const ring=new T.Mesh(new T.TorusGeometry(14,2,8,24),new T.MeshBasicMaterial({color:'#ffd23f'}));ring.rotation.x=Math.PI/2;sc.add(ring);
 const arrow=new T.Mesh(new T.ConeGeometry(2.5,8,8),new T.MeshBasicMaterial({color:'#ffd23f'}));arrow.geometry.rotateX(Math.PI/2);sc.add(arrow);
 // soportales, bandera, farmacia y palmeras
