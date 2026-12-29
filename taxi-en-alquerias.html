@@ -140,6 +140,22 @@ box(10.4,1.8,15,paint,0,11.6,-1.5,g);for(const x of[-4.5,4.5])box(.35,.8,15,chro
 }
 }
 plate(11.13,0);plate(-11.13,Math.PI);
+// Acabados extra: ventanillas laterales, intermitentes y escape
+for(const x of[-5.34,5.34]){
+for(const z of[-2.8,2.1])box(.12,2.7,4.05,glass,x,10,z,g);
+for(const z of[-8.8,8.8])box(.22,.55,1.05,'#ff9b24',x,5.7,z,g);
+for(const z of[-3.4,2.6])box(.22,.18,1.05,chrome,x*1.04,7.35,z,g);
+}
+// Rejilla inferior y emblema delantero
+box(2.4,.28,.18,chrome,0,4.15,10.82,g);
+const emblem=new T.Mesh(new T.SphereGeometry(.48,12,8),new T.MeshStandardMaterial({color:isTaxi?'#f4c52e':'#c6ccd2',metalness:.65,roughness:.3}));
+emblem.position.set(0,5.15,10.9);g.add(emblem);
+// Tubos de escape visibles en la parte trasera
+for(const x of[-3.8,3.8]){const ex=new T.Mesh(new T.CylinderGeometry(.42,.5,1.15,10),chrome);ex.rotation.x=Math.PI/2;ex.position.set(x,3.5,-11.05);g.add(ex)}
+// Radios de llanta y tuercas para dar volumen a las ruedas
+for(const x of[-5.7,5.7])for(const z of[-6.8,6.8]){
+for(let k=0;k<8;k++){const a=k*Math.PI/4;const spoke=box(.16,.22,2.05,chrome,x*1.19,3.1+Math.cos(a)*.75,z+Math.sin(a)*.75,g);spoke.rotation.x=a}
+}
 sc.add(g);return g}
 
 const taxi=car('#cc2b20',true);
