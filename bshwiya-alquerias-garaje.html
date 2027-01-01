@@ -83,7 +83,14 @@
     </div>
     <div class="panel">
       <h1>Bshwiya en Alquerías</h1>
-      <p id="statusMsg">Frena antes de las curvas y no pases de 40.</p>
+      <p id="statusMsg">Elige tu coche y conduce con cuidado.</p>
+      <label for="carSelect">🚘 Elige tu coche</label>
+      <select id="carSelect" style="width:100%;padding:10px;border-radius:8px;font-size:16px;background:#252631;color:white;border:1px solid #777">
+        <option value="taxi">Taxi amarillo</option>
+        <option value="sport">Deportivo rojo</option>
+        <option value="police">Coche policial</option>
+        <option value="classic">Clásico azul</option>
+      </select>
       <button id="playBtn">JUGAR</button>
     </div>
   </div>
@@ -261,9 +268,9 @@ return garage;
 const garage = createGarage();
 scene.add(garage);
 
-function createTaxi() {
+function createTaxi(color = 0xf4c430) {
 const taxi = new THREE.Group();
-const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.35, metalness: 0.15 });
+const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15 });
 const glassMat = new THREE.MeshStandardMaterial({ color: 0x22384a, roughness: 0.12, metalness: 0.55 });
 const darkMat = new THREE.MeshStandardMaterial({ color: 0x1d1e22, roughness: 0.7 });
 const rimMat = new THREE.MeshStandardMaterial({ color: 0xd9dde2, roughness: 0.25, metalness: 0.8 });
@@ -342,12 +349,43 @@ taxi.userData.wheels = wheels;
 return taxi;
 }
 
-const taxi = createTaxi();
+const carOptions = {
+  taxi: { color: 0xf4c430, name: 'Taxi amarillo' },
+  sport: { color: 0xd52b35, name: 'Deportivo rojo' },
+  police: { color: 0xf2f2f2, name: 'Coche policial' },
+  classic: { color: 0x2456a6, name: 'Clásico azul' }
+};
+let taxi = createTaxi(carOptions.taxi.color);
 scene.add(taxi);
+document.getElementById('carSelect').addEventListener('change', e => {
+  const selected = carOptions[e.target.value] || carOptions.taxi;
+  scene.remove(taxi);
+  taxi = createTaxi(selected.color);
+  scene.add(taxi);
+});
 
-// Claxon y música sintetizados con Web Audio
+// Sonidos sintetizados: motor, claxon y música
 let audioCtx = null;
 let musicTimer = null;
+let engineOsc = null;
+let engineGain = null;
+function startEngine() {
+  ensureAudio();
+  if (engineOsc) return;
+  engineOsc = audioCtx.createOscillator();
+  engineGain = audioCtx.createGain();
+  engineOsc.type = 'sawtooth';
+  engineOsc.frequency.value = 55;
+  engineGain.gain.value = 0.0001;
+  engineOsc.connect(engineGain).connect(audioCtx.destination);
+  engineOsc.start();
+}
+function updateEngine() {
+  if (!engineOsc || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  engineOsc.frequency.setTargetAtTime(48 + speedKmh * 2.4, now, 0.08);
+  engineGain.gain.setTargetAtTime(playing ? 0.018 + speedKmh / 2600 : 0.0001, now, 0.12);
+}
 const ensureAudio = () => {
 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -434,6 +472,7 @@ const statusMsg = document.getElementById('statusMsg');
 document.getElementById('playBtn').onclick = () => {
 const m = MAPS[currentMap];
 playing = true;
+startEngine();
 speedKmh = 0;
 distance = 0;
 scare = 0;
@@ -510,6 +549,7 @@ camera.position.set(Math.sin(t) * 2.4 + 2.1, 2.05, Math.cos(t) * 0.6 + 3.4);
 camera.lookAt(-0.1, 0.95, -0.4);
 }
 
+updateEngine();
 document.getElementById('speed').textContent = `${Math.round(speedKmh)} km/h`;
 document.getElementById('scare').textContent = `${Math.min(100, Math.round(scare))}`;
 document.getElementById('dist').textContent = `${Math.max(0, Math.round(m.goal - distance))}`;
